@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VideoPlayer } from "@/components/video-player";
 import { useAcademyAuth } from "@/components/academy-auth";
@@ -24,6 +25,14 @@ const MAX_REMINTS = 2;
 /** Position is written at most this often while playing — often enough that
  *  closing the tab loses seconds, rare enough not to hammer the API. */
 const SAVE_EVERY_MS = 15_000;
+
+/**
+ * The episode an ending one is handing over to, by href. Held outside the
+ * component because moving to another episode may remount it, and the episode
+ * that arrives has to know it was reached by the last one finishing — that is
+ * what earns it autoplay — rather than by someone clicking a link.
+ */
+let autoplayHref: string | null = null;
 
 type Located = {
   module: ModuleSummary;
@@ -62,8 +71,12 @@ function locate(course: CourseResponse, moduleOrder: number, key: string, lang: 
 
 export function EpisodeView({ moduleOrder, episodeKey }: { moduleOrder: number; episodeKey: string }) {
   const { status, user, apiFetch, setPreferredLang } = useAcademyAuth();
+  const router = useRouter();
   const [course, setCourse] = useState<CourseResponse | null>(null);
-  const [play, setPlay] = useState<PlayResponse | null>(null);
+  /* Kept with the episode it was minted for. Moving on to the next episode
+     leaves the last one's URLs in state until the new request lands, and a
+     player handed those would start the episode that has just finished. */
+  const [minted, setMinted] = useState<{ episodeId: string; play: PlayResponse } | null>(null);
   const [blocked, setBlocked] = useState<"none" | "sign-in" | "purchase" | "unavailable">("none");
   const [loading, setLoading] = useState(true);
   const [langOverride, setLangOverride] = useState<Lang | null>(null);
@@ -123,15 +136,15 @@ export function EpisodeView({ moduleOrder, episodeKey }: { moduleOrder: number; 
       // this person is. Saying nothing threw the rejection away and left the
       // view on whichever card was already up; falling through to the branches
       // below would have told someone who has paid to go and buy the course.
-      setPlay(null);
+      setMinted(null);
       setBlocked("unavailable");
       return;
     }
     if (res.ok) {
-      setPlay((await res.json()) as PlayResponse);
+      setMinted({ episodeId, play: (await res.json()) as PlayResponse });
       setBlocked("none");
     } else {
-      setPlay(null);
+      setMinted(null);
       setBlocked(res.status === 401 ? "sign-in" : "purchase");
     }
     // `status` is a dependency so signing in re-runs this. Without it the
@@ -155,12 +168,12 @@ export function EpisodeView({ moduleOrder, episodeKey }: { moduleOrder: number; 
    * the player swaps the file underneath and holds the viewer's position.
    */
   useEffect(() => {
-    const ttl = play?.expiresIn;
+    const ttl = minted?.play.expiresIn;
     if (!ttl) return;
     const delay = Math.max(30_000, (ttl - 120) * 1000);
     const id = window.setTimeout(() => void loadPlayback(), delay);
     return () => window.clearTimeout(id);
-  }, [play, loadPlayback]);
+  }, [minted, loadPlayback]);
 
   // Latest position, kept in a ref so the unmount save reads the current value
   // without re-subscribing on every tick.
@@ -239,6 +252,8 @@ export function EpisodeView({ moduleOrder, episodeKey }: { moduleOrder: number; 
   }
 
   const { module, episode, previous, next } = located;
+  const play = minted && minted.episodeId === episode.id ? minted.play : null;
+  const here = `/learn/${moduleOrder}/${episode.key}`;
   const sources = play
     ? Object.fromEntries(
         Object.entries(play.sources).map(([key, value]) => [key, value.url]),
@@ -265,8 +280,25 @@ export function EpisodeView({ moduleOrder, episodeKey }: { moduleOrder: number; 
           sources={sources}
           initialLanguage={lang}
           startAt={episode.progress?.positionSec ?? 0}
-          onPosition={onPosition}
-          onFinished={(language) => save(position.current.seconds, language, true)}
+          // Only when the episode before this one ran to its end and handed
+          // over — never for someone who opened the page themselves.
+          autoPlay={autoplayHref === here}
+          onPosition={(seconds, language) => {
+            // Playing now, so the hand-over is spent: coming back to this
+            // episode later should not start it unasked.
+            if (autoplayHref === here) autoplayHref = null;
+            onPosition(seconds, language);
+          }}
+          onFinished={(language) => {
+            save(position.current.seconds, language, true);
+            if (!next) return;
+            // Zeroed so the flush on the way out doesn't write this episode's
+            // closing seconds a second time, as an unfinished position.
+            position.current = { seconds: 0, lang: language };
+            remints.current = 0;
+            autoplayHref = next.href;
+            router.push(next.href);
+          }}
           onLanguageChange={changeLanguage}
           // A URL that expired while the tab slept — mint another and carry on.
           onMediaError={() => {
@@ -282,7 +314,11 @@ export function EpisodeView({ moduleOrder, episodeKey }: { moduleOrder: number; 
         />
       ) : (
         <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-neutral-90 p-6">
-          {blocked === "sign-in" ? (
+          {blocked === "none" ? (
+            // Between episodes, and before the first URLs arrive. Nothing has
+            // been refused yet, so none of the cards below would be true.
+            <div className="size-10 animate-spin rounded-full border-2 border-white/20 border-t-white/80" aria-busy />
+          ) : blocked === "sign-in" ? (
             <SignIn heading="Sign in to watch" />
           ) : blocked === "unavailable" ? (
             <div className="text-center text-white">

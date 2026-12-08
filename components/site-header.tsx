@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BrochureLink } from "./brochure-link";
 import Link from "next/link";
 import { DeltaWordmark, DeltaMark } from "./delta-logo";
 import { MobileNav } from "./mobile-nav";
@@ -84,9 +83,15 @@ export function SiteHeader() {
               </ul>
 
               <div className="flex shrink-0 items-center gap-2">
-                <BrochureLink id="nav-brochure" className="inline-flex h-10 items-center justify-center rounded-lg border border-current px-4 text-[14px] leading-[1.1] font-medium tracking-[-0.015em] transition duration-150 ease-in-out hover:bg-current/10">
-                  Brochure
-                </BrochureLink>
+                {/* For people who have already bought: /learn is the course
+                    player, which asks for a sign-in if there is no session.
+                    Dropped once the main button says the same thing, which it
+                    does for anyone already signed in. */}
+                {cta.href !== "/learn" && (
+                  <Link id="nav-start-course" href="/learn" className="inline-flex h-10 items-center justify-center rounded-lg border border-current px-4 text-[14px] leading-[1.1] font-medium tracking-[-0.015em] whitespace-nowrap transition duration-150 ease-in-out hover:bg-current/10">
+                    Start course
+                  </Link>
+                )}
                 <EnrolLink
                 id="nav-cta"
                 href={cta.href}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { BrochureLink } from "./brochure-link";
 import Link from "next/link";
 import { DeltaLogo, DeltaWordmark } from "./delta-logo";
 import { useIntroComplete } from "@/lib/intro";
@@ -260,9 +259,11 @@ export function MobileNav() {
           >
             {cta.label}
           </EnrolLink>
-          <BrochureLink id="mobile-nav-brochure" className="inline-flex h-12 items-center justify-center rounded-lg border border-neutral-90 px-5 text-[16px] leading-none font-medium">
-            Brochure
-          </BrochureLink>
+          {cta.href !== "/learn" && (
+            <Link id="mobile-nav-start-course" href="/learn" onClick={() => setOpen(false)} className="inline-flex h-12 items-center justify-center rounded-lg border border-neutral-90 px-5 text-[16px] leading-none font-medium">
+              Start course
+            </Link>
+          )}
         </div>
       </div>
     </nav>

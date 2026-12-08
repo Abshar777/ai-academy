@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { OrderForm } from "@/components/order-form";
 import { AlreadyEnrolledGuard } from "@/components/already-enrolled-guard";
 import { countryFromParam } from "@/lib/pricing";
+import { offerFromRequest } from "@/lib/offer-access";
+import { OrderLocked } from "@/components/order-locked";
 
 export const metadata: Metadata = {
   title: "Join the programme",
@@ -15,6 +17,11 @@ export default async function OrderPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  // Checkout exists only for someone who arrived on one of the admin's price
+  // links. Checked here, on the server, so the address typed by hand shows no
+  // price and no form — hiding the buttons that lead here would not be enough.
+  if (!(await offerFromRequest())) return <OrderLocked />;
+
   const params = await searchParams;
   const raw = params.country;
   // A `?country=` link (e.g. /order?country=india or ?country=uae) preselects

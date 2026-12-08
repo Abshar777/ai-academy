@@ -6,6 +6,7 @@ import { FAQ_BOT_ENTRIES, matchFaq } from "@/lib/faq-bot";
 import { useEnrollBarVisible } from "@/lib/use-enroll-bar-visible";
 import { usePlanLabel, withPlanPrice } from "@/lib/use-plan-price";
 import { ChatEnrollForm } from "./chat-enroll-form";
+import { useContact } from "./contact-dialog";
 
 /**
  * Floating "chat with AI" widget — entirely local. There's no model call: a
@@ -34,6 +35,10 @@ const FALLBACK =
 
 const ENROLL_LEAD_IN =
   "Great — you can enrol right here. Pop in your details below and I'll take you straight to payment.";
+
+/** The same question, asked by someone with no price link to pay through. */
+const ENROLL_BY_LINK =
+  "Enrolment is by personal link. Tap “Enquire now” and our team will share yours, with your price and payment options.";
 
 /** Shown before the visitor has asked anything. "Enrol now" is first and
  *  distinctly styled — it's the one action that skips the Q&A entirely and
@@ -78,6 +83,7 @@ function CloseIcon() {
 export function AiChatWidget() {
   const enrollBarVisible = useEnrollBarVisible();
   const planLabel = usePlanLabel();
+  const { open: openContact } = useContact();
   const [isFocus,setFocus]=useState(true)
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([GREETING]);
@@ -120,8 +126,15 @@ export function AiChatWidget() {
     // actually finish enrolling right here, that match drops the form in
     // instead of only describing where to find it.
     const matched = matchFaq(content);
-    const isEnrollIntent = matched?.question === "How do I join?";
-    const answer = isEnrollIntent ? ENROLL_LEAD_IN : (matched?.answer ?? FALLBACK);
+    const wantsToJoin = matched?.question === "How do I join?";
+    // The pay-in-chat form is checkout, so it is only for someone holding a
+    // price link. Anyone else is told how to get one.
+    const isEnrollIntent = wantsToJoin && planLabel !== null;
+    const answer = isEnrollIntent
+      ? ENROLL_LEAD_IN
+      : wantsToJoin
+        ? ENROLL_BY_LINK
+        : (matched?.answer ?? FALLBACK);
     window.setTimeout(() => {
       setMessages((prev) => [
         ...prev,
@@ -133,6 +146,12 @@ export function AiChatWidget() {
 
   function startEnroll() {
     if (pending) return;
+    // No price link, no checkout to drop in: the chip opens the enquiry
+    // dialog, the same as every other "Join now" on the site.
+    if (planLabel === null) {
+      openContact("chat");
+      return;
+    }
     setMessages((prev) => [
       ...prev,
       { role: "user", content: "I'd like to enrol." },
@@ -285,7 +304,7 @@ export function AiChatWidget() {
                     disabled={pending}
                     className="rounded-full bg-lime-30 px-3 py-1.5 font-noi-grotesk text-[13px] leading-[1.3] font-medium tracking-[-0.015em] text-black transition-colors duration-150 hover:bg-lime-40 disabled:opacity-50"
                   >
-                    Enrol now →
+                    {planLabel === null ? "Enquire now →" : "Enrol now →"}
                   </button>
                 )}
                 {(showAllQuestions

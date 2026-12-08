@@ -6,6 +6,7 @@ import Link from "next/link";
 import { DeltaLogo, DeltaWordmark } from "./delta-logo";
 import { useIntroComplete } from "@/lib/intro";
 import { usePrimaryCta } from "@/lib/use-primary-cta";
+import { EnrolLink } from "./enrol-link";
 
 /** Matches the desktop bar, so both collapse at the same point. */
 const CONDENSE_AT = 50;
@@ -178,13 +179,13 @@ export function MobileNav() {
             {/* The one action worth reaching without opening the drawer.
                 Hidden while the drawer is open — it offers the same thing. */}
             {!open && (
-              <Link
+              <EnrolLink
                 id="mobile-nav-cta"
                 href={cta.href}
                 className="inline-flex h-9 items-center justify-center rounded-lg bg-lime-30 px-4 text-[14px] leading-none font-medium tracking-[-0.015em] text-black transition duration-150 ease-in-out active:scale-[0.97]"
               >
                 {cta.label}
-              </Link>
+              </EnrolLink>
             )}
 
             <button
@@ -251,14 +252,14 @@ export function MobileNav() {
           className="mobile-drawer-item mt-10 flex flex-col gap-3"
           style={{ ["--i" as string]: String(NAV.length) }}
         >
-          <Link
+          <EnrolLink
             id="mobile-nav-drawer-cta"
             href={cta.href}
             onClick={() => setOpen(false)}
             className="inline-flex h-12 items-center justify-center rounded-lg bg-neutral-90 px-5 text-[16px] leading-none font-medium text-white"
           >
             {cta.label}
-          </Link>
+          </EnrolLink>
           <BrochureLink id="mobile-nav-brochure" className="inline-flex h-12 items-center justify-center rounded-lg border border-neutral-90 px-5 text-[16px] leading-none font-medium">
             Brochure
           </BrochureLink>

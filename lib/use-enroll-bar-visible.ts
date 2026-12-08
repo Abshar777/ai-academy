@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { usePricingUnlocked } from "./use-pricing-access";
 
 /**
  * Whether components/enroll-bar.tsx is currently showing — shared so the
@@ -30,6 +31,7 @@ const SHOW_AFTER_PX = 480;
 export function useEnrollBarVisible(): boolean {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
+  const unlocked = usePricingUnlocked();
   // /order covers checkout and everything after it — thank-you and
   // payment-return included.
   const hidden = (pathname?.startsWith("/order") || pathname?.startsWith("/learn")) ?? false;
@@ -56,5 +58,7 @@ export function useEnrollBarVisible(): boolean {
     };
   }, [hidden, noHeroToClear]);
 
-  return visible;
+  // The bar is a price and a way to checkout, so it only exists for someone
+  // who arrived on a price link (lib/use-pricing-access.ts).
+  return visible && unlocked;
 }

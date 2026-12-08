@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EnrolLink } from "@/components/enrol-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAcademyAuth } from "@/components/academy-auth";
 import { SignIn } from "./sign-in";
@@ -207,12 +208,9 @@ export function CourseView() {
               Enrolled under a different email? Sign out and use that one instead.
             </p>
           </div>
-          <Link
-            href="/order"
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-neutral-90 px-6 font-noi-grotesk text-[15px] leading-none font-medium text-white transition hover:bg-neutral-100"
-          >
+          <EnrolLink className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-neutral-90 px-6 font-noi-grotesk text-[15px] leading-none font-medium text-white transition hover:bg-neutral-100">
             Join now
-          </Link>
+          </EnrolLink>
         </div>
       ) : null}
 

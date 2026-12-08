@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EnrolLink } from "@/components/enrol-link";
 import { notFound } from "next/navigation";
 import { getPost, readingMinutes } from "@/lib/blog";
 import { blogPostingGraph, ldJson } from "@/lib/schema";
@@ -88,12 +89,9 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <p className="mt-2 font-noi-grotesk text-[15px] leading-[1.45] text-neutral-70">
             The programme takes you from nothing to shipped — even if you have never coded.
           </p>
-          <Link
-            href="/order"
-            className="mt-5 inline-flex h-11 items-center justify-center rounded-lg bg-neutral-90 px-5 font-noi-grotesk text-[15px] font-medium text-white transition hover:opacity-90"
-          >
+          <EnrolLink className="mt-5 inline-flex h-11 items-center justify-center rounded-lg bg-neutral-90 px-5 font-noi-grotesk text-[15px] font-medium text-white transition hover:opacity-90">
             Join the programme
-          </Link>
+          </EnrolLink>
         </div>
       </article>
     </main>

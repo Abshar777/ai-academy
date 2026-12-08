@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { EnrolLink } from "@/components/enrol-link";
 import { DeltaWordmark } from "@/components/delta-logo";
 import { CONTACT_CALL_URL, CONTACT_PHONE, CONTACT_PHONE_DISPLAY, SITE_NAME, SITE_URL } from "@/lib/site";
 import { serif, SWITZER_CSS } from "./fonts";
@@ -173,7 +174,7 @@ const FAQ = [
     "Yes. The program includes live weekly sessions, questions support, code reviews and project reviews.",
   ],
   ["Is Malayalam support available?", "Yes. Support is available in English and Malayalam."],
-  ["How much does the beginner course cost?", "The current launch price is ₹1,499."],
+  ["How much does the beginner course cost?", "Pricing is shared by our team. Send us an enquiry and we'll get back to you with the details."],
 ] as const;
 
 /* ── Structured data ────────────────────────────────────────────────────── */
@@ -197,7 +198,8 @@ const COURSE_LD = {
   description: DESCRIPTION,
   url: URL,
   provider: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
-  offers: { "@type": "Offer", price: "1499", priceCurrency: "INR", url: `${SITE_URL}/order` },
+  // No `offers`: the price is by personal link now, and a figure published
+  // here would be the one place the site still quoted it — to a search engine.
 };
 
 /* ── Small pieces ───────────────────────────────────────────────────────── */
@@ -279,9 +281,9 @@ export default function BeginnersLandingPage() {
         <Link href="/" aria-label={`${SITE_NAME} — home`} className="flex items-center">
           <DeltaWordmark className="h-[18px] w-[48px] object-contain" />
         </Link>
-        <Link href="/order" className="lp-btn lp-btn-dark">
+        <EnrolLink className="lp-btn lp-btn-dark">
           Start learning
-        </Link>
+        </EnrolLink>
       </nav>
 
       <main>
@@ -311,9 +313,9 @@ export default function BeginnersLandingPage() {
               actually building with them.
             </p>
             <div className="lp-load mt-2 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row" style={order(4)}>
-              <Link href="/order" className="lp-btn lp-btn-white w-full sm:w-auto">
+              <EnrolLink className="lp-btn lp-btn-white w-full sm:w-auto">
                 Start learning with AI <Arrow />
-              </Link>
+              </EnrolLink>
               <Link href="/watch" className="lp-btn lp-btn-glass w-full sm:w-auto">
                 Join the free AI class
               </Link>
@@ -560,15 +562,10 @@ export default function BeginnersLandingPage() {
             <div className="lp-offer" data-reveal>
               <span className="lp-chip !bg-white/15 !text-white/80">10</span>
               <h2 className="lp-h2 mt-5 !text-white max-w-[16ch]">Start Your AI Development Journey</h2>
-              <div className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-3">
-                <p className="lp-price">₹1,499</p>
-                <p className="lp-was">₹4,000</p>
-                <span className="lp-off">75% off</span>
-              </div>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <Link href="/order" className="lp-btn lp-btn-white">
-                  Start learning for ₹1,499 <Arrow />
-                </Link>
+                <EnrolLink className="lp-btn lp-btn-white">
+                  Start learning <Arrow />
+                </EnrolLink>
                 <Link href="/watch" className="lp-btn lp-btn-glass">
                   Watch free AI class
                 </Link>
@@ -605,9 +602,9 @@ export default function BeginnersLandingPage() {
               Start learning AI-assisted development by building real applications.
             </p>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-              <Link href="/order" className="lp-btn lp-btn-dark">
+              <EnrolLink className="lp-btn lp-btn-dark">
                 Start learning with AI <Arrow />
-              </Link>
+              </EnrolLink>
               <Link href="/watch" className="lp-btn lp-btn-outline">
                 Join the free AI class
               </Link>
@@ -624,16 +621,16 @@ export default function BeginnersLandingPage() {
               <Link href="/" aria-label={`${SITE_NAME} — home`}>
                 <DeltaWordmark variant="white" className="h-5 w-[54px] object-contain" priority={false} />
               </Link>
-              <Link href="/order" className="lp-btn lp-btn-white">
+              <EnrolLink className="lp-btn lp-btn-white">
                 Start learning
-              </Link>
+              </EnrolLink>
             </div>
             <div className="grid grid-cols-2 gap-8 text-[14px] md:gap-14">
               <div className="flex flex-col gap-2">
                 <p className="lp-dim">Programme</p>
                 <Link href="/course">Curriculum</Link>
                 <Link href="/watch">Free AI class</Link>
-                <Link href="/order">Enrol</Link>
+                <EnrolLink locked="Enquire">Enrol</EnrolLink>
               </div>
               <div className="flex flex-col gap-2">
                 <p className="lp-dim">Contact</p>

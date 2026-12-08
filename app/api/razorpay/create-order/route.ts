@@ -6,6 +6,7 @@ import { isValidEmail, isValidName, isValidPhone } from "@/lib/contact-validatio
 import { computeDiscountedAmount, lookupCoupon } from "@/lib/coupons";
 import { lookupOffer } from "@/lib/offers";
 import { OFFER_COOKIE } from "@/lib/offer-shape";
+import { LINK_REQUIRED_ERROR } from "@/lib/offer-access";
 
 export const runtime = "nodejs";
 
@@ -59,6 +60,13 @@ export async function POST(request: Request) {
   }
 
   const agreed = offer?.valid ? offer.offer : null;
+
+  /* Enrolment is by personal link (lib/offer-access.ts). The page hides
+     checkout from anyone without one; this is what stops a request made by
+     hand from paying anyway. */
+  if (!agreed) {
+    return NextResponse.json({ error: LINK_REQUIRED_ERROR }, { status: 403 });
+  }
 
   /* The agreed price is already the deal — stacking a coupon on top of it is
      nearly always a mistake, and an expensive one to find out about later. */

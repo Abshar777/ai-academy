@@ -6,6 +6,7 @@ import { DEFAULT_PLAN, isAbzerCountry } from "@/lib/pricing";
 import { isValidEmail, isValidName, isValidPhone } from "@/lib/contact-validation";
 import { computeDiscountedAmount, lookupCoupon } from "@/lib/coupons";
 import { OFFER_COOKIE } from "@/lib/offer-shape";
+import { LINK_REQUIRED_ERROR, offerFromRequest } from "@/lib/offer-access";
 
 export const runtime = "nodejs";
 
@@ -45,6 +46,13 @@ export async function POST(request: Request) {
   }
   if (!isAbzerCountry(country)) {
     return NextResponse.json({ error: "Abzer Pay isn't available for this country." }, { status: 400 });
+  }
+
+  /* Enrolment is by personal link (lib/offer-access.ts). The page hides
+     checkout from anyone without one; this is what stops a request made by
+     hand from paying anyway. */
+  if (!(await offerFromRequest())) {
+    return NextResponse.json({ error: LINK_REQUIRED_ERROR }, { status: 403 });
   }
 
   /* Custom-price links are Razorpay-only (see lib/offer-shape.ts), and this

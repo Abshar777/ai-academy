@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnrolLink } from "./enrol-link";
 import { CONTACT_CALL_URL, CONTACT_PHONE_DISPLAY, CONTACT_WHATSAPP_URL } from "@/lib/site";
 import { DeltaLogo, DeltaWordmark } from "./delta-logo";
 import { BrochureLink } from "./brochure-link";
@@ -68,9 +69,9 @@ export function SiteFooter() {
                   </BrochureLink>
                 </StaggerItem>
                 <StaggerItem distance={16}>
-                  <Link id="footer-enroll" href="/order" className={BADGE_CLASS}>
+                  <EnrolLink id="footer-enroll" className={BADGE_CLASS}>
                     Join the program
-                  </Link>
+                  </EnrolLink>
                 </StaggerItem>
               </StaggerGroup>
             </div>

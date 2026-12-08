@@ -6,6 +6,7 @@ import { recordEnrollment } from "@/lib/enrollments";
 import { grantCourseAccess } from "@/lib/course-access";
 import { sendEnrolmentAlertEmail, sendInvoiceEmail } from "@/lib/email";
 import { notifyAdminWhatsApp, notifyPaymentSuccessWhatsApp } from "@/lib/whatsapp";
+import { LINK_REQUIRED_ERROR, offerFromRequest } from "@/lib/offer-access";
 
 export const runtime = "nodejs";
 
@@ -43,6 +44,13 @@ export async function POST(request: Request) {
   }
   if (!couponCode) {
     return NextResponse.json({ error: "Missing coupon code." }, { status: 400 });
+  }
+
+  /* Enrolment is by personal link (lib/offer-access.ts). The page hides
+     checkout from anyone without one; this is what stops a request made by
+     hand from paying anyway. */
+  if (!(await offerFromRequest())) {
+    return NextResponse.json({ error: LINK_REQUIRED_ERROR }, { status: 403 });
   }
 
   const lookup = await lookupCoupon(couponCode);

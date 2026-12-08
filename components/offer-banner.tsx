@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { discountPercent } from "@/lib/pricing";
 import { useActivePlan } from "@/lib/use-plan";
+import { usePricingUnlocked } from "@/lib/use-pricing-access";
 import {
   countdownTo,
   formatOfferDeadline,
@@ -23,6 +24,7 @@ import {
  */
 export function OfferBanner() {
   const plan = useActivePlan();
+  const unlocked = usePricingUnlocked();
   const [deadline, setDeadline] = useState<Date | null>(null);
   const [remaining, setRemaining] = useState<OfferCountdown | null>(null);
   // Starts true so the bar renders as the server sent it; the check runs after
@@ -56,7 +58,9 @@ export function OfferBanner() {
 
   // --announcement-height collapses on its own in the bar's absence (see
   // app/globals.css), so the nav and body close the gap without anything here.
-  if (!live) return null;
+  // Nor for a visitor with no price link: a discount on a figure they have
+  // not been quoted is a claim about nothing.
+  if (!live || !unlocked) return null;
 
   return (
     <div className="site-announcement fixed inset-x-0 top-0 z-[60] bg-lime-30 text-neutral-90">

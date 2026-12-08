@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EnrolLink } from "@/components/enrol-link";
 import { EPISODE_BLURB, EPISODE_TITLE } from "@/lib/episode";
 import { WEBINAR_BOOKING_URL } from "@/lib/next-webinar";
 import { FreeEpisodePlayer } from "@/components/free-episode-player";
@@ -35,12 +36,9 @@ export default function WatchPage() {
           >
             Book the free webinar
           </Link>
-          <Link
-            href="/order"
-            className="inline-flex h-12 items-center justify-center rounded-full border border-neutral-90 px-7 font-noi-grotesk text-[15px] leading-none font-semibold transition duration-150 ease-in-out hover:bg-neutral-90/8"
-          >
+          <EnrolLink className="inline-flex h-12 items-center justify-center rounded-full border border-neutral-90 px-7 font-noi-grotesk text-[15px] leading-none font-semibold transition duration-150 ease-in-out hover:bg-neutral-90/8">
             Join the programme
-          </Link>
+          </EnrolLink>
         </div>
       </div>
     </main>

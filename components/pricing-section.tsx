@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import { EnrolLink } from "./enrol-link";
+import { usePricingUnlocked } from "@/lib/use-pricing-access";
 import { ContactButton } from "./contact-dialog";
 import { Reveal } from "./reveal";
 import { SplitReveal } from "./split-reveal";
 import { CheckIcon } from "./check-icon";
 import { StaggerGroup, StaggerItem } from "./stagger";
-import { FreeFiftyBanner } from "./free-fifty-banner";
 import { PROGRAMME_NAME } from "@/lib/site";
 import { discountPercent } from "@/lib/pricing";
 import { useActivePlan } from "@/lib/use-plan";
@@ -153,6 +153,9 @@ export function PricingSection() {
   // server-rendered default before swapping.
   const plan = useActivePlan();
   const saving = discountPercent(plan);
+  // No link, no figure: the card still says what is included and how to
+  // join, and its button enquires instead of going to checkout.
+  const unlocked = usePricingUnlocked();
 
   return (
     <section id="pricing" className="py-20 lg:py-32">
@@ -195,8 +198,6 @@ export function PricingSection() {
         ))}
       </StaggerGroup>
 
-      <FreeFiftyBanner className="mx-auto mb-10 w-full max-w-6xl lg:mb-16" />
-
       <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-2 lg:items-stretch">
         <Reveal className="flex [--translateY-from:20%]">
           <ClassPreview />
@@ -210,7 +211,7 @@ export function PricingSection() {
               </span>
               {/* Only shown for plans that actually carry a reference price
                   — no invented "was" figure for the ones that don't. */}
-              {plan.originalLabel && (
+              {unlocked && plan.originalLabel && (
                 <Reveal className="flex items-baseline gap-3 [--translateY-from:20%]">
                   <span className="font-sans-plomb text-[24px] leading-[0.9] font-semibold tracking-[-0.015em] text-neutral-50 line-through sm:text-[32px] xl:text-[36px]">
                     {plan.originalLabel}
@@ -225,6 +226,7 @@ export function PricingSection() {
               {/* Keyed so a currency swap after the cookie read remounts the
                   block — GSAP SplitText has already split the old text by
                   then and won't pick the change up on its own. */}
+              {unlocked && (
               <SplitReveal
                 key={plan.label}
                 as="p"
@@ -234,6 +236,7 @@ export function PricingSection() {
               >
                 {plan.label}
               </SplitReveal>
+              )}
               <SplitReveal
                 as="p"
                 delay={0.15}
@@ -269,13 +272,9 @@ export function PricingSection() {
               {/* Every "Join now" on the site goes straight to /order now —
                   the enquiry modal is reserved for "Talk to our team", which
                   is the button that actually wants a conversation. */}
-              <Link
-                id="pricing-join-now"
-                href="/order"
-                className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-neutral-90 sm:flex-1 px-5 text-[18px] leading-none font-medium text-white transition duration-150 ease-in-out hover:bg-neutral-70"
-              >
+              <EnrolLink id="pricing-join-now" className="inline-flex h-12 shrink-0 items-center justify-center rounded-lg bg-neutral-90 sm:flex-1 px-5 text-[18px] leading-none font-medium text-white transition duration-150 ease-in-out hover:bg-neutral-70">
                 Join now
-              </Link>
+              </EnrolLink>
               <ContactButton
                 id="pricing-talk-to-team"
                 source="pricing"

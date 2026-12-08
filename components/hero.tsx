@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { EnrolLink } from "./enrol-link";
 import { BrochureLink } from "./brochure-link";
 import { PlanPrice } from "./plan-price";
 import { WebinarCta } from "./webinar-cta";
@@ -17,7 +17,7 @@ const FACTS: { value: ReactNode; label: string }[] = [
   { value: "4", label: "projects" },
   { value: "12", label: "AI tools" },
   // Country-aware, so this can't quote AED to a visitor /order bills in INR.
-  { value: <PlanPrice />, label: "one plan" },
+  { value: <PlanPrice fallback="All in" />, label: "one plan" },
 ];
 
 /** Turns a card title into something usable as an element id. */
@@ -80,9 +80,9 @@ function HeroCard({
             {cta}
           </BrochureLink>
         ) : (
-          <Link id={`hero-card-${slug(title)}`} href="/order" className={ctaClassName}>
+          <EnrolLink id={`hero-card-${slug(title)}`} className={ctaClassName}>
             {cta}
-          </Link>
+          </EnrolLink>
         )}
       </div>
     </Reveal>
@@ -145,13 +145,9 @@ export function Hero() {
             delay={0.7}
             className="mt-7 flex w-full max-w-sm flex-col gap-3 [--translateY-from:20%] sm:hidden"
           >
-            <Link
-              id="hero-mobile-join"
-              href="/order"
-              className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-neutral-90 px-5 text-[16px] leading-none font-medium tracking-[-0.015em] text-white transition duration-150 ease-in-out active:scale-[0.98]"
-            >
+            <EnrolLink id="hero-mobile-join" className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-neutral-90 px-5 text-[16px] leading-none font-medium tracking-[-0.015em] text-white transition duration-150 ease-in-out active:scale-[0.98]">
               Join now
-            </Link>
+            </EnrolLink>
             <BrochureLink id="hero-mobile-brochure" className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-neutral-90/25 bg-white/60 px-5 text-[16px] leading-none font-medium tracking-[-0.015em] backdrop-blur-sm transition duration-150 ease-in-out active:scale-[0.98]">
               Get the brochure
             </BrochureLink>

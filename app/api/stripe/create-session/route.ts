@@ -4,6 +4,7 @@ import { normalizeCountry, planForCountry } from "@/lib/pricing";
 import { isValidEmail, isValidName, isValidPhone } from "@/lib/contact-validation";
 import { computeDiscountedAmount, lookupCoupon } from "@/lib/coupons";
 import { PROGRAMME_NAME, SITE_URL } from "@/lib/site";
+import { LINK_REQUIRED_ERROR, offerFromRequest } from "@/lib/offer-access";
 
 export const runtime = "nodejs";
 
@@ -41,6 +42,13 @@ export async function POST(request: Request) {
 
   if (!isValidName(name) || !isValidEmail(email) || !isValidPhone(phone)) {
     return NextResponse.json({ error: "Missing or invalid contact details." }, { status: 400 });
+  }
+
+  /* Enrolment is by personal link (lib/offer-access.ts). The page hides
+     checkout from anyone without one; this is what stops a request made by
+     hand from paying anyway. */
+  if (!(await offerFromRequest())) {
+    return NextResponse.json({ error: LINK_REQUIRED_ERROR }, { status: 403 });
   }
 
   const plan = planForCountry(normalizeCountry(country));

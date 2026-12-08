@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { EnrolLink } from "./enrol-link";
 import Image from "next/image";
 import { PlanPrice } from "./plan-price";
 import { BrochureLink } from "./brochure-link";
@@ -73,19 +73,15 @@ export function ClosingCta() {
           delay={0.35}
           className="mt-5 max-w-xl font-noi-grotesk text-[16px] leading-[1.45] tracking-[-0.015em] text-balance1 text-neutral-50 [--translateY-from:20%] sm:mt-6 sm:text-[18px] md:text-[20px]"
         >
-          One&nbsp;plan&nbsp;at&nbsp;<PlanPrice />, four applications you deploy yourself, five
+          One&nbsp;plan<PlanPrice before={<>&nbsp;at&nbsp;</>} />, four applications you deploy yourself, five
           skill areas and twelve AI tools.
         </Reveal>
 
         <Reveal delay={0.45} className="mt-8 w-full max-w-sm [--translateY-from:20%] sm:w-auto sm:max-w-none">
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              id="closing-cta-enroll"
-              href="/order"
-              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-neutral-90 px-8 sm:w-auto text-[16px] leading-none font-medium tracking-[-0.015em] text-white transition duration-150 ease-in-out hover:scale-[1.02] hover:bg-neutral-100"
-            >
+            <EnrolLink id="closing-cta-enroll" className="inline-flex h-12 w-full items-center justify-center rounded-full bg-neutral-90 px-8 sm:w-auto text-[16px] leading-none font-medium tracking-[-0.015em] text-white transition duration-150 ease-in-out hover:scale-[1.02] hover:bg-neutral-100">
               Join now
-            </Link>
+            </EnrolLink>
             <BrochureLink id="closing-cta-brochure" className="inline-flex h-12 w-full items-center justify-center rounded-full border border-neutral-90 px-8 sm:w-auto text-[16px] leading-none font-medium tracking-[-0.015em] transition duration-150 ease-in-out hover:bg-neutral-90/8">
               Get the brochure
             </BrochureLink>

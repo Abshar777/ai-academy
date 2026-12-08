@@ -13,6 +13,7 @@ import {
 import { saveContactDetails } from "@/lib/contact-storage";
 import { sendWelcomeEmailRequest } from "@/lib/send-welcome-email-request";
 import { readCountryCookie } from "@/lib/country-cookie";
+import { usePricingUnlocked } from "@/lib/use-pricing-access";
 
 type ContactContextValue = { open: (source?: string) => void };
 
@@ -64,6 +65,7 @@ function ContactDialog({
     "full",
   );
   const routre=useRouter()
+  const unlocked = usePricingUnlocked();
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -108,7 +110,9 @@ function ContactDialog({
       setPaymentMethod("full");
       setStatus("idle");
       dialogRef.current?.close();
-      routre.push('/order')
+      // Checkout only exists for someone holding a price link; anyone else
+      // has just asked for one, and stays where they are.
+      if (unlocked) routre.push('/order')
       onSent();
     } catch {
       setStatus("error");

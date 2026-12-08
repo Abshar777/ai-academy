@@ -7,6 +7,7 @@ import { DeltaWordmark, DeltaMark } from "./delta-logo";
 import { MobileNav } from "./mobile-nav";
 import { useIntroComplete } from "@/lib/intro";
 import { usePrimaryCta } from "@/lib/use-primary-cta";
+import { EnrolLink } from "./enrol-link";
 
 // Prefixed with "/" rather than a bare "#...": the header now renders on
 // every route via the root layout, so a bare hash would try to scroll the
@@ -86,13 +87,13 @@ export function SiteHeader() {
                 <BrochureLink id="nav-brochure" className="inline-flex h-10 items-center justify-center rounded-lg border border-current px-4 text-[14px] leading-[1.1] font-medium tracking-[-0.015em] transition duration-150 ease-in-out hover:bg-current/10">
                   Brochure
                 </BrochureLink>
-                <Link
+                <EnrolLink
                 id="nav-cta"
                 href={cta.href}
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-lime-30 px-4 text-[14px] leading-[1.1] font-medium tracking-[-0.015em] text-black transition duration-150 ease-in-out hover:bg-lime-40"
               >
                 {cta.label}
-              </Link>
+              </EnrolLink>
               </div>
             </div>
           </div>

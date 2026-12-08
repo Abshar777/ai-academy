@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { EnrolLink } from "@/components/enrol-link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { VideoPlayer } from "@/components/video-player";
@@ -346,12 +347,9 @@ export function EpisodeView({ moduleOrder, episodeKey }: { moduleOrder: number; 
                 Join to unlock all {course.modules.flatMap((m) => m.episodes).length} episodes across{" "}
                 {course.modules.length} modules.
               </p>
-              <Link
-                href="/order"
-                className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-lime-30 px-6 font-noi-grotesk text-[15px] leading-none font-medium text-neutral-90 transition hover:bg-lime-40"
-              >
+              <EnrolLink className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-lime-30 px-6 font-noi-grotesk text-[15px] leading-none font-medium text-neutral-90 transition hover:bg-lime-40">
                 Join now
-              </Link>
+              </EnrolLink>
             </div>
           )}
         </div>

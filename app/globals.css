@@ -1031,8 +1031,17 @@ a.lp-btn:active {
   mask-image: radial-gradient(70% 60% at 50% 45%, #000 0%, transparent 100%);
 }
 
+/* Sized against the viewport's height as well as its width, so the window
+   never crowds the prompt above it. Phones get a narrower window, which leaves
+   room for a phone mockup large enough to read beside it. */
 .pta-browser {
-  width: min(820px, 84vw, 74svh);
+  width: min(72vw, 42svh);
+}
+
+@media (min-width: 768px) {
+  .pta-browser {
+    width: min(640px, 62vw, 62svh);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

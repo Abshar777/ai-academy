@@ -258,7 +258,7 @@ export function PromptToApp() {
             </div>
 
             {/* 162 × 349 is the phone's screen inside its recording. */}
-            <div className="pta-phone absolute right-[-5%] bottom-[-7%] w-[27%] md:right-[-10%] md:w-[26%]">
+            <div className="pta-phone absolute right-[-9%] bottom-[-34%] w-[38%] md:right-[-10%] md:bottom-[-8%] md:w-[24%]">
               <div className="pta-float-late rounded-[18%/8.4%] bg-[#0b0b10] p-[4%] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/20">
                 <div className="relative aspect-[162/349] overflow-hidden rounded-[15%/7%] bg-white">
                   <video

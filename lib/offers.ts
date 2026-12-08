@@ -113,8 +113,10 @@ export async function createOffer(input: CreateOfferInput): Promise<CreateOfferR
       code: randomCode(),
       amount,
       currency: input.currency,
-      originalAmount,
-      note: input.note?.trim() || undefined,
+      // Left out rather than set to undefined: the driver writes an undefined
+      // field as null, and a null price is what crashed the Links page.
+      ...(originalAmount !== undefined ? { originalAmount } : {}),
+      ...(input.note?.trim() ? { note: input.note.trim() } : {}),
       maxUses: input.maxUses,
       usedCount: 0,
       active: true,
@@ -130,10 +132,25 @@ export async function createOffer(input: CreateOfferInput): Promise<CreateOfferR
   return { ok: false, error: "Couldn't allocate a code. Try again." };
 }
 
+/**
+ * Optional fields come back from the database as null on links saved before
+ * createOffer stopped writing them. Everything downstream tests for
+ * `undefined` — and formats whatever is not — so they are put back here, on
+ * the way out, rather than trusted to every caller.
+ */
+function withoutNulls<T extends Offer>(offer: T): T {
+  return {
+    ...offer,
+    originalAmount: offer.originalAmount ?? undefined,
+    note: offer.note ?? undefined,
+  };
+}
+
 export async function listOffers(): Promise<Offer[] | null> {
   const coll = await collection();
   if (!coll) return null;
-  return coll.find({}, { sort: { createdAt: -1 } }).toArray();
+  const offers = await coll.find({}, { sort: { createdAt: -1 } }).toArray();
+  return offers.map(withoutNulls);
 }
 
 export async function setOfferActive(code: string, active: boolean): Promise<boolean> {
@@ -162,7 +179,7 @@ export async function lookupOffer(code: string): Promise<OfferLookup> {
   if (offer.maxUses !== null && offer.usedCount >= offer.maxUses) {
     return { valid: false, error: "This link has already been used." };
   }
-  return { valid: true, offer };
+  return { valid: true, offer: withoutNulls(offer) };
 }
 
 /**

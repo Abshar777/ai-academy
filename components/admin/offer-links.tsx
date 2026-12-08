@@ -112,7 +112,7 @@ export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: strin
       cell: (row) => (
         <span className="flex items-baseline gap-2">
           <span className="text-neutral-90">{formatOfferAmount(row.amount, row.currency)}</span>
-          {row.originalAmount !== undefined && (
+          {row.originalAmount != null && (
             <span className="font-noi-grotesk text-[12px] text-neutral-50 line-through">
               {formatOfferAmount(row.originalAmount, row.currency)}
             </span>

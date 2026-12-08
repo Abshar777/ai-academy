@@ -53,10 +53,10 @@ export function offerToPlan(offer: ResolvedOffer): PricingPlan {
     currency: offer.currency,
     label: formatOfferAmount(offer.amount, offer.currency),
     originalLabel:
-      offer.originalAmount !== undefined
+      offer.originalAmount != null
         ? formatOfferAmount(offer.originalAmount, offer.currency)
         : undefined,
-    originalAmount: offer.originalAmount,
+    originalAmount: offer.originalAmount ?? undefined,
     methods: ["razorpay"],
   };
 }

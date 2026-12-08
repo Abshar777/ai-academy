@@ -2,7 +2,7 @@
  * Country-aware pricing for the /order page.
  *
  * India gets its own price point and gateway (Razorpay, INR) rather than a
- * currency-converted AED 99 — that's a real product decision, not a fallback,
+ * currency-converted AED 149 — that's a real product decision, not a fallback,
  * so it's kept as an explicit named entry rather than derived from a
  * conversion rate that would drift.
  *
@@ -12,7 +12,7 @@
  * also get Abzer Pay (AED, hosted-redirect) — see lib/abzer.ts.
  *
  * Tabby and Tamara were offered here and are not any more: instalments read
- * oddly against AED 99, and neither ever had a checkout URL configured, so
+ * oddly against AED 149, and neither ever had a checkout URL configured, so
  * picking one could not take a payment. Their ids survive below so the option
  * can be restored without unpicking the type.
  */
@@ -33,7 +33,7 @@ export type PricingPlan = {
   country: string;
   amount: number;
   currency: string;
-  /** For display — e.g. "AED 99", "₹1,000". */
+  /** For display — e.g. "AED 149", "₹1,000". */
   label: string;
   /** Struck-through reference price shown next to `label` as a launch-offer
    *  anchor — display only, never charged or trusted server-side. Optional:
@@ -74,16 +74,16 @@ const INDIA = INDIA_PLAN;
  *  app/api/abzer/create-order/route.ts. */
 export const DEFAULT_PLAN: PricingPlan = {
   country: "AE",
-  amount: 99,
+  amount: 149,
   currency: "AED",
-  label: "AED 99",
+  label: "AED 149",
   // The same ₹10,000 reference price as the India plan, converted at roughly
   // ₹22.7 to the dirham (₹10,000 ≈ AED 440.5) and rounded down to a clean
   // figure. Adjust both this and originalAmount together if the rate moves.
   originalLabel: "AED 440",
   originalAmount: 440,
   // Tabby and Tamara are deliberately absent: instalments read oddly
-  // against AED 99, and neither had a checkout URL configured, so
+  // against AED 149, and neither had a checkout URL configured, so
   // choosing one could not take a payment — it fell through to the
   // "team will follow up" path while the copy promised instalments.
   // The ids and links stay in place so they can be switched back on.

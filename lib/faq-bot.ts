@@ -75,7 +75,7 @@ export const FAQ_BOT_ENTRIES: FaqEntry[] = [
     question: "What does it cost?",
     // "pay"/"payment" deliberately left off — those belong to the payment-
     // methods entry below, and this list already matches fine without them.
-    keywords: ["price", "cost", "fee", "aed", "99", "money"],
+    keywords: ["price", "cost", "fee", "aed", "149", "money"],
     answer:
       "One plan, {price} total — every project, every tool, every skill area. No tiers, no subscriptions.",
   },

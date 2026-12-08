@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 
 /**
  * Real enrolled-student count for the "first 50 get free access" banner
- * (see components/free-fifty-banner.tsx).
+ * (see components/student-count-line.tsx).
  *
  * Prefers MongoDB's `enrollments` collection — the real record of every
  * enrolment, paid or free-via-coupon (see lib/enrollments.ts,

@@ -5,8 +5,7 @@ import { useStudentCount } from "@/lib/use-student-count";
 /**
  * The student figure, as one quiet line.
  *
- * Shares lib/use-student-count.ts with the card on the pricing section and
- * /order, so the hero cannot end up quoting a different number from the one
+ * Shares lib/use-student-count.ts with the floating contact card, so the hero cannot end up quoting a different number from the one
  * further down the same page.
  *
  * Renders nothing at all until the figure arrives, rather than reserving a

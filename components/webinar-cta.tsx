@@ -16,9 +16,8 @@ import {
  * 8:00 PM — see lib/next-webinar.ts), not an invented deadline that resets
  * on every visit.
  *
- * Shares the "Launch offer" banner's card treatment (.ffb-card — the slowly
- * drifting dark gradient, see globals.css and free-fifty-banner.tsx) rather
- * than defining its own, so the site's two promo blocks stay identical.
+ * Its card treatment is .ffb-card — the slowly drifting dark gradient in
+ * globals.css, named after a promo banner that has since been removed.
  *
  * The card's shell renders on the server too, and only the date and digits
  * fill in after mount — that keeps hydration matching (a server-rendered

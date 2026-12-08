@@ -13,6 +13,7 @@ import { PricingSection } from "@/components/pricing-section";
 import { FaqSection } from "@/components/faq-section";
 import { ClosingCta } from "@/components/closing-cta";
 import { Preloader } from "@/components/preloader";
+import { PromptToApp } from "@/components/prompt-to-app";
 
 export default function Home() {
   return (
@@ -29,7 +30,9 @@ export default function Home() {
             does as an afterthought below the testimonials. Outside the padded
             wrapper below, because the card rail runs to both edges. */}
         <ReelsSection />
-        
+        {/* Full-bleed and outside the padded wrapper: its stage sticks to the
+            viewport while the scroll plays the prompt-to-app story. */}
+        <PromptToApp />
         <div className="mx-auto flex w-full max-w-[1440px] flex-col px-6 lg:px-36">
           <PricingSection />
            <CertificateSection />

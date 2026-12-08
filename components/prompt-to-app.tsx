@@ -165,8 +165,7 @@ export function PromptToApp() {
         <div aria-hidden className="pta-grid pointer-events-none absolute inset-0" />
 
         <div className="pta-head relative z-10 flex flex-col items-center gap-4 px-6 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-noi-grotesk text-[11px] font-medium tracking-[0.08em] text-lime-30 uppercase ring-1 ring-white/15">
-            <span className="size-1.5 rounded-full bg-lime-30" />
+          <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 font-noi-grotesk text-[11px] font-medium tracking-[0.08em] text-lime-30 uppercase ring-1 ring-white/15">
             From prompt to product
           </span>
           <h2

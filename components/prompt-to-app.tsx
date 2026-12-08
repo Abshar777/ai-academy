@@ -59,21 +59,13 @@ export function PromptToApp() {
             0.2,
           )
 
-          /* 2 — sent. The button presses, light spreads from it, and the
-             heading makes room. */
+          /* 2 — sent. The button presses and the heading makes room. */
           .fromTo(
             q(".pta-send"),
             { scale: 1 },
             { scale: 0.82, duration: 0.2, yoyo: true, repeat: 1, ease: "power2.inOut" },
             2.6,
           )
-          .fromTo(
-            q(".pta-glow"),
-            { scale: 0.3, opacity: 0 },
-            { scale: 1.5, opacity: 0.55, duration: 1.4, ease: "power2.out" },
-            2.8,
-          )
-          .to(q(".pta-glow"), { opacity: 0.28, duration: 1.6, ease: "none" }, 4.2)
           .fromTo(
             q(".pta-head"),
             { y: 0, opacity: 1 },
@@ -171,14 +163,6 @@ export function PromptToApp() {
     >
       <div className="pta-stage relative overflow-hidden rounded-[32px] text-white md:rounded-[44px]">
         <div aria-hidden className="pta-grid pointer-events-none absolute inset-0" />
-        <div
-          aria-hidden
-          className="pta-glow pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[min(900px,120vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-30"
-          style={{
-            background:
-              "radial-gradient(circle, rgb(211 251 82 / 0.5) 0%, rgb(211 251 82 / 0.12) 38%, rgb(211 251 82 / 0) 68%)",
-          }}
-        />
 
         <div className="pta-head relative z-10 flex flex-col items-center gap-4 px-6 text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-noi-grotesk text-[11px] font-medium tracking-[0.08em] text-lime-30 uppercase ring-1 ring-white/15">

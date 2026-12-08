@@ -1020,9 +1020,7 @@ a.lp-btn:active {
    ------------------------------------------------------------------------ */
 
 .pta-stage {
-  background:
-    radial-gradient(120% 80% at 50% 0%, #1f2130 0%, #0d0e13 60%),
-    #0d0e13;
+  background: #0d0e13;
 }
 
 .pta-grid {

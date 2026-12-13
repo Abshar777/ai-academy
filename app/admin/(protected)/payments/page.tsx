@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listEnrollments } from "@/lib/enrollments";
 import { PaymentsTable, type PaymentRow } from "@/components/admin/payments-table";
 import { plainFollowUp } from "@/lib/lead-status";
+import { AddStudentButton } from "@/components/admin/add-student-dialog";
 
 /** Edits and archiving land straight away, so this can't be cached. */
 export const dynamic = "force-dynamic";
@@ -54,14 +55,19 @@ export default async function AdminPaymentsPage({
         {/* Archived rows are hidden everywhere else — the table, the revenue
             figures, the public student count — so this is the one way back
             to them. */}
-        <nav className="flex items-center gap-1 rounded-full bg-white p-1">
-          <Link href="/admin/payments" className={tabClass(!archived)}>
-            Live
-          </Link>
-          <Link href="/admin/payments?view=archived" className={tabClass(archived)}>
-            Archived
-          </Link>
-        </nav>
+        <div className="flex flex-wrap items-center gap-3">
+          {/* For someone who paid in cash or by transfer and so never went
+              through checkout. */}
+          {!archived && <AddStudentButton />}
+          <nav className="flex items-center gap-1 rounded-full bg-white p-1">
+            <Link href="/admin/payments" className={tabClass(!archived)}>
+              Live
+            </Link>
+            <Link href="/admin/payments?view=archived" className={tabClass(archived)}>
+              Archived
+            </Link>
+          </nav>
+        </div>
       </div>
       <PaymentsTable rows={rows} archived={archived} />
     </div>

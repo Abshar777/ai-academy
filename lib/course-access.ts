@@ -11,7 +11,9 @@
  * grants anyone this missed.
  */
 
-export type AccessSource = "razorpay" | "stripe" | "abzer" | "coupon";
+/** "manual" is a student an admin added by hand — paid in cash or by bank
+ *  transfer, so no gateway ever saw them. The API accepts it without a phone. */
+export type AccessSource = "razorpay" | "stripe" | "abzer" | "coupon" | "manual";
 
 export type GrantInput = {
   email: string;

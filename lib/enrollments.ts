@@ -42,6 +42,9 @@ export type Enrollment = {
    *  delivery is recognised by — same role razorpayPaymentId plays. */
   stripeSessionId?: string;
   stripePaymentIntentId?: string;
+  /** How a "manual" enrolment was paid — cash, bank transfer — as the admin
+   *  who added it described it. Absent on everything a gateway recorded. */
+  manualMethod?: string;
   createdAt: Date;
   /** Whether anyone has called this lead, and what they wrote down. Absent
    *  until an admin touches it — which reads as "not called", the default. */
@@ -266,6 +269,23 @@ export async function listEnrollments({
       skip,
     })
     .toArray();
+}
+
+/**
+ * Whether this address already has a live enrolment. Asked before an admin
+ * adds a student by hand, where nothing else stands between a double click
+ * and the same payment counted twice. Matched without regard to case, since
+ * the gateways store the address as the buyer typed it.
+ */
+export async function hasLiveEnrollment(email: string): Promise<boolean> {
+  const coll = await collection();
+  if (!coll) return false;
+  const escaped = email.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const row = await coll.findOne(
+    { ...LIVE, email: { $regex: `^${escaped}$`, $options: "i" } },
+    { projection: { _id: 1 } },
+  );
+  return row !== null;
 }
 
 /**

@@ -23,6 +23,7 @@ export default async function AdminLinksPage() {
     amount: offer.amount,
     currency: offer.currency,
     originalAmount: offer.originalAmount,
+    byCountry: offer.byCountry,
     note: offer.note,
     maxUses: offer.maxUses,
     usedCount: offer.usedCount,

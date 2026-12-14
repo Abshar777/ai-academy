@@ -21,5 +21,5 @@ import { useOffer } from "./use-offer";
 export function useActivePlan(): PricingPlan {
   const country = useCountry();
   const offer = useOffer();
-  return offer ? offerToPlan(offer) : planForCountry(country);
+  return offer ? offerToPlan(offer, country) : planForCountry(country);
 }

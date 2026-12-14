@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { getDb } from "./mongodb";
-import { OFFER_CURRENCIES, type OfferCurrency } from "./offer-shape";
+import { OFFER_CURRENCIES, type CountryPrices, type OfferCurrency } from "./offer-shape";
 
 /**
  * Admin-made links that carry their own price.
@@ -24,6 +24,10 @@ export type Offer = {
   currency: OfferCurrency;
   /** Struck through next to the price. Display only, never charged. */
   originalAmount?: number;
+  /** Set on a by-country link: rupees in India, dirhams elsewhere. `amount`
+   *  and `currency` then hold the India side, so anything that reads only
+   *  those still sees a real price. */
+  byCountry?: CountryPrices;
   /** Who it was made for, so a list of codes is readable a month later. */
   note?: string;
   /** null is unlimited. A number is a hard cap, enforced atomically. */
@@ -73,6 +77,7 @@ export type CreateOfferInput = {
   amount: number;
   currency: OfferCurrency;
   originalAmount?: number;
+  byCountry?: CountryPrices;
   note?: string;
   maxUses: number | null;
 };
@@ -85,20 +90,32 @@ export async function createOffer(input: CreateOfferInput): Promise<CreateOfferR
   const coll = await collection();
   if (!coll) return { ok: false, error: "The database isn't configured." };
 
-  const amount = Math.round(Number(input.amount) * 100) / 100;
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return { ok: false, error: "Give an amount above zero." };
+  const round = (n: number) => Math.round(Number(n) * 100) / 100;
+  const check = (n: number): string | null => {
+    if (!Number.isFinite(n) || n <= 0) return "Give an amount above zero.";
+    if (n > MAX_AMOUNT) return `That's over ${MAX_AMOUNT.toLocaleString("en-IN")} — check the figure.`;
+    return null;
+  };
+
+  let byCountry: CountryPrices | undefined;
+  if (input.byCountry) {
+    byCountry = { inr: round(input.byCountry.inr), aed: round(input.byCountry.aed) };
+    const problem = check(byCountry.inr) ?? check(byCountry.aed);
+    if (problem) return { ok: false, error: problem };
   }
-  if (amount > MAX_AMOUNT) {
-    return { ok: false, error: `That's over ${MAX_AMOUNT.toLocaleString("en-IN")} — check the figure.` };
-  }
-  if (!OFFER_CURRENCIES.includes(input.currency)) {
+
+  // A by-country link keeps its India side in amount/currency.
+  const amount = byCountry ? byCountry.inr : round(input.amount);
+  const currency: OfferCurrency = byCountry ? "INR" : input.currency;
+  const problem = check(amount);
+  if (problem) return { ok: false, error: problem };
+  if (!OFFER_CURRENCIES.includes(currency)) {
     return { ok: false, error: "Currency has to be INR or AED." };
   }
 
   const originalAmount =
-    input.originalAmount && input.originalAmount > amount
-      ? Math.round(Number(input.originalAmount) * 100) / 100
+    !byCountry && input.originalAmount && input.originalAmount > amount
+      ? round(input.originalAmount)
       : undefined;
 
   if (input.maxUses !== null && (!Number.isInteger(input.maxUses) || input.maxUses < 1)) {
@@ -112,7 +129,8 @@ export async function createOffer(input: CreateOfferInput): Promise<CreateOfferR
     const offer: Offer = {
       code: randomCode(),
       amount,
-      currency: input.currency,
+      currency,
+      ...(byCountry ? { byCountry } : {}),
       // Left out rather than set to undefined: the driver writes an undefined
       // field as null, and a null price is what crashed the Links page.
       ...(originalAmount !== undefined ? { originalAmount } : {}),
@@ -143,6 +161,7 @@ function withoutNulls<T extends Offer>(offer: T): T {
     ...offer,
     originalAmount: offer.originalAmount ?? undefined,
     note: offer.note ?? undefined,
+    byCountry: offer.byCountry ?? undefined,
   };
 }
 

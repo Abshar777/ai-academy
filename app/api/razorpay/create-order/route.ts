@@ -5,7 +5,7 @@ import { normalizeCountry, planForCountry } from "@/lib/pricing";
 import { isValidEmail, isValidName, isValidPhone } from "@/lib/contact-validation";
 import { computeDiscountedAmount, lookupCoupon } from "@/lib/coupons";
 import { lookupOffer } from "@/lib/offers";
-import { OFFER_COOKIE } from "@/lib/offer-shape";
+import { OFFER_COOKIE, offerPriceFor } from "@/lib/offer-shape";
 import { LINK_REQUIRED_ERROR } from "@/lib/offer-access";
 
 export const runtime = "nodejs";
@@ -77,9 +77,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const currency = agreed ? agreed.currency : plan.currency;
+  /* A by-country link charges its rupee side in India and its dirham side
+     everywhere else, decided from the same country the page priced with. */
+  const price = offerPriceFor(agreed, normalizeCountry(country));
+  const currency = price.currency;
 
-  let amount = agreed ? agreed.amount : plan.amount;
+  let amount = price.amount;
   let appliedCoupon = "";
   if (couponCode) {
     const lookup = await lookupCoupon(couponCode);

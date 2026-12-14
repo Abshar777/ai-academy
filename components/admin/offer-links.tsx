@@ -3,13 +3,20 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DataTable, type Column } from "./data-table";
-import { OFFER_CURRENCIES, formatOfferAmount, type OfferCurrency } from "@/lib/offer-shape";
+import {
+  OFFER_CURRENCIES,
+  formatOfferAmount,
+  type CountryPrices,
+  type OfferCurrency,
+} from "@/lib/offer-shape";
+import { DEFAULT_PLAN, INDIA_PLAN } from "@/lib/pricing";
 
 export type OfferRow = {
   code: string;
   amount: number;
   currency: OfferCurrency;
   originalAmount?: number;
+  byCountry?: CountryPrices;
   note?: string;
   maxUses: number | null;
   usedCount: number;
@@ -22,6 +29,13 @@ export type OfferRow = {
  *  confusing way to find out the page works. */
 function linkFor(code: string, siteUrl: string): string {
   return `${siteUrl.replace(/\/$/, "")}/?offer=${code}`;
+}
+
+/** "₹1,499 / AED 149" for a by-country link, the one figure otherwise. */
+function priceLabel(row: Pick<OfferRow, "amount" | "currency" | "byCountry">): string {
+  return row.byCountry
+    ? `${formatOfferAmount(row.byCountry.inr, "INR")} / ${formatOfferAmount(row.byCountry.aed, "AED")}`
+    : formatOfferAmount(row.amount, row.currency);
 }
 
 function CopyButton({ value }: { value: string }) {
@@ -48,6 +62,9 @@ function CopyButton({ value }: { value: string }) {
 
 export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: string }) {
   const router = useRouter();
+  const [kind, setKind] = useState<"fixed" | "country">("fixed");
+  const [inr, setInr] = useState(String(INDIA_PLAN.amount));
+  const [aed, setAed] = useState(String(DEFAULT_PLAN.amount));
   const [currency, setCurrency] = useState<OfferCurrency>("INR");
   const [amount, setAmount] = useState("");
   const [originalAmount, setOriginalAmount] = useState("");
@@ -66,9 +83,13 @@ export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: strin
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          amount: Number(amount),
-          currency,
-          originalAmount: originalAmount ? Number(originalAmount) : undefined,
+          ...(kind === "country"
+            ? { byCountry: { inr: Number(inr), aed: Number(aed) } }
+            : {
+                amount: Number(amount),
+                currency,
+                originalAmount: originalAmount ? Number(originalAmount) : undefined,
+              }),
           note: note.trim() || undefined,
           maxUses: uses === "unlimited" ? null : Number(uses),
         }),
@@ -111,15 +132,21 @@ export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: strin
       className: "whitespace-nowrap",
       cell: (row) => (
         <span className="flex items-baseline gap-2">
-          <span className="text-neutral-90">{formatOfferAmount(row.amount, row.currency)}</span>
-          {row.originalAmount != null && (
+          <span className="text-neutral-90">{priceLabel(row)}</span>
+          {row.byCountry && (
+            <span className="font-noi-grotesk text-[12px] text-neutral-50">by country</span>
+          )}
+          {!row.byCountry && row.originalAmount != null && (
             <span className="font-noi-grotesk text-[12px] text-neutral-50 line-through">
               {formatOfferAmount(row.originalAmount, row.currency)}
             </span>
           )}
         </span>
       ),
-      search: (row) => `${row.amount} ${row.currency}`,
+      search: (row) =>
+        row.byCountry
+          ? `${row.byCountry.inr} INR ${row.byCountry.aed} AED by country normal`
+          : `${row.amount} ${row.currency} fixed`,
     },
     {
       key: "note",
@@ -178,7 +205,63 @@ export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: strin
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={create} className="flex flex-col gap-4 rounded-2xl bg-white p-5">
+        <div role="radiogroup" aria-label="Kind of link" className="flex flex-wrap gap-2">
+          {(
+            [
+              ["fixed", "Fixed price"],
+              ["country", "By country"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              id={`offer-kind-${value}`}
+              type="button"
+              role="radio"
+              aria-checked={kind === value}
+              onClick={() => setKind(value)}
+              className={`h-9 rounded-full border px-4 font-noi-grotesk text-[13px] transition-colors duration-150 ${
+                kind === value
+                  ? "border-neutral-90 bg-neutral-90 text-white"
+                  : "border-neutral-90/15 text-neutral-70 hover:border-neutral-90/40 hover:text-neutral-90"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {kind === "country" ? (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL} htmlFor="offer-inr">
+                  India pays (₹)
+                </label>
+                <input
+                  id="offer-inr"
+                  value={inr}
+                  onChange={(e) => setInr(e.target.value)}
+                  inputMode="decimal"
+                  className={FIELD + " w-full"}
+                  required
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL} htmlFor="offer-aed">
+                  Everyone else pays (AED)
+                </label>
+                <input
+                  id="offer-aed"
+                  value={aed}
+                  onChange={(e) => setAed(e.target.value)}
+                  inputMode="decimal"
+                  className={FIELD + " w-full"}
+                  required
+                />
+              </div>
+            </>
+          ) : (
+            <>
           <div className="flex flex-col gap-1.5">
             <label className={LABEL} htmlFor="offer-amount">
               They pay
@@ -220,6 +303,8 @@ export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: strin
               className={FIELD + " w-full"}
             />
           </div>
+            </>
+          )}
           <div className="flex flex-col gap-1.5">
             <label className={LABEL} htmlFor="offer-note">
               Who it&rsquo;s for
@@ -258,11 +343,13 @@ export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: strin
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-noi-grotesk text-[13px] text-neutral-50">
-            This price holds wherever they open it — India, the Gulf, anywhere.
+            {kind === "country"
+              ? "Rupees in India, dirhams everywhere else. Leave the figures as they are for the normal price."
+              : "This price holds wherever they open it — India, the Gulf, anywhere."}
           </p>
           <button
             type="submit"
-            disabled={busy || !amount.trim()}
+            disabled={busy || (kind === "country" ? !inr.trim() || !aed.trim() : !amount.trim())}
             className="inline-flex h-10 items-center rounded-full bg-neutral-90 px-5 font-noi-grotesk text-[14px] font-medium text-white transition-colors duration-150 hover:bg-neutral-70 disabled:opacity-40"
           >
             {busy ? "Making…" : "Make the link"}
@@ -273,7 +360,7 @@ export function OfferLinks({ rows, siteUrl }: { rows: OfferRow[]; siteUrl: strin
       {made && (
         <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-lime-30/25 px-4 py-3">
           <span className="font-noi-grotesk text-[14px] text-neutral-90">
-            {formatOfferAmount(made.amount, made.currency)}
+            {priceLabel(made)}
             {made.note ? ` · ${made.note}` : ""}
           </span>
           <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-neutral-70">

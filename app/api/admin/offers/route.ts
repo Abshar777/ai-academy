@@ -12,12 +12,17 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const currency = String(body?.currency ?? "") as OfferCurrency;
+  /* A by-country link sends two figures and no currency of its own. */
+  const byCountry =
+    body?.byCountry && typeof body.byCountry === "object"
+      ? { inr: Number(body.byCountry.inr), aed: Number(body.byCountry.aed) }
+      : undefined;
+  const currency = (byCountry ? "INR" : String(body?.currency ?? "")) as OfferCurrency;
   if (!OFFER_CURRENCIES.includes(currency)) {
     return NextResponse.json({ error: "Pick INR or AED." }, { status: 400 });
   }
 
-  const amount = Number(body?.amount);
+  const amount = byCountry ? byCountry.inr : Number(body?.amount);
   const originalRaw = Number(body?.originalAmount);
   /* Unlimited arrives as null rather than 0 or a large number, so the cap is
      either a real cap or absent — nothing in between to misread. */
@@ -26,6 +31,7 @@ export async function POST(request: Request) {
   const result = await createOffer({
     amount,
     currency,
+    byCountry,
     originalAmount: Number.isFinite(originalRaw) && originalRaw > 0 ? originalRaw : undefined,
     note: typeof body?.note === "string" ? body.note : undefined,
     maxUses,

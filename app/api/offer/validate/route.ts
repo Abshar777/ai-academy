@@ -31,6 +31,7 @@ export async function GET(request: Request) {
       amount: result.offer.amount,
       currency: result.offer.currency,
       originalAmount: result.offer.originalAmount,
+      byCountry: result.offer.byCountry,
     },
   });
 }

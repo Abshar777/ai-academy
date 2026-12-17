@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { receiptFileProblem, uploadReceiptFile } from "./own-receipt-dialog";
+import { RECEIPT_ACCEPT } from "@/lib/receipt-file-shape";
 import { useRouter } from "next/navigation";
 import { MANUAL_CURRENCIES, MANUAL_METHODS } from "@/lib/manual-enrolment";
 
@@ -22,7 +24,13 @@ const FIELD =
   "h-10 w-full rounded-lg border border-neutral-90/15 bg-white px-3 font-noi-grotesk text-[14px] text-neutral-90 outline-none transition-colors duration-150 focus:border-neutral-90";
 const LABEL = "font-noi-grotesk text-[12px] text-neutral-50";
 
-type Done = { email: string; emailSent: boolean; wantedReceipt: boolean };
+type Done = {
+  email: string;
+  emailSent: boolean;
+  wantedReceipt: boolean;
+  /** A file was chosen and did not store — the student is saved all the same. */
+  fileFailed: boolean;
+};
 
 export function AddStudentButton() {
   const [open, setOpen] = useState(false);
@@ -52,6 +60,8 @@ function AddStudentDialog({ onClose }: { onClose: () => void }) {
   const [currency, setCurrency] = useState<string>(MANUAL_CURRENCIES[0].code);
   const [method, setMethod] = useState<string>(MANUAL_METHODS[0]);
   const [sendReceipt, setSendReceipt] = useState(true);
+  /** Their own receipt for this payment, kept with it. Optional. */
+  const [file, setFile] = useState<File | null>(null);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,12 +93,29 @@ function AddStudentDialog({ onClose }: { onClose: () => void }) {
         error?: string;
         duplicate?: boolean;
         emailSent?: boolean;
+        id?: string | null;
       };
       if (!res.ok) {
         if (data.duplicate) setDuplicate(true);
         throw new Error(data.error ?? "That didn't save.");
       }
-      setDone({ email: email.trim(), emailSent: Boolean(data.emailSent), wantedReceipt: sendReceipt });
+      /* The student is saved by now, so a file that fails is reported, not
+         thrown: throwing would invite a second save and a second payment. */
+      let fileFailed = false;
+      if (file) {
+        try {
+          if (!data.id) throw new Error("No payment to attach it to.");
+          await uploadReceiptFile(data.id, file);
+        } catch {
+          fileFailed = true;
+        }
+      }
+      setDone({
+        email: email.trim(),
+        emailSent: Boolean(data.emailSent),
+        wantedReceipt: sendReceipt,
+        fileFailed,
+      });
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "That didn't save.");
@@ -121,6 +148,11 @@ function AddStudentDialog({ onClose }: { onClose: () => void }) {
               {done.wantedReceipt && !done.emailSent && (
                 <p role="alert" className="mt-2 font-noi-grotesk text-[13px] text-red-600">
                   The receipt email could not be sent, so let them know yourself.
+                </p>
+              )}
+              {done.fileFailed && (
+                <p role="alert" className="mt-2 font-noi-grotesk text-[13px] text-red-600">
+                  Your receipt file did not upload. Add it from their row with Upload receipt.
                 </p>
               )}
             </div>
@@ -221,6 +253,28 @@ function AddStudentDialog({ onClose }: { onClose: () => void }) {
                 </select>
               </label>
             </div>
+
+            <label className="flex flex-col gap-1">
+              <span className={LABEL}>Your receipt file (optional) — JPG, PNG, WebP or PDF, up to 5 MB</span>
+              <input
+                id="add-student-file"
+                type="file"
+                accept={RECEIPT_ACCEPT}
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0] ?? null;
+                  const problem = chosen ? receiptFileProblem(chosen) : null;
+                  if (problem) {
+                    e.target.value = "";
+                    setFile(null);
+                    setError(problem);
+                    return;
+                  }
+                  setError(null);
+                  setFile(chosen);
+                }}
+                className="font-noi-grotesk text-[13px] text-neutral-70 file:mr-3 file:h-9 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-neutral-90/15 file:bg-white file:px-3 file:font-noi-grotesk file:text-[13px] file:text-neutral-90"
+              />
+            </label>
 
             <label className="flex cursor-pointer items-center gap-2 font-noi-grotesk text-[14px] text-neutral-90">
               <input

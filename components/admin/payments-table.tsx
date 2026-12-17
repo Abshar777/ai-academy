@@ -6,6 +6,8 @@ import { DataTable, type Column, type Facet } from "./data-table";
 import { FollowUpCell } from "./follow-up-cell";
 import { EnrollmentEditor } from "./enrollment-editor";
 import { DeleteStudentDialog } from "./delete-student-dialog";
+import { OwnReceiptDialog } from "./own-receipt-dialog";
+import type { ReceiptFileInfo } from "@/lib/receipt-file-shape";
 import { LEAD_STATUSES, LEAD_STATUS_LABEL, type PlainFollowUp } from "@/lib/lead-status";
 
 export type PaymentRow = {
@@ -21,6 +23,8 @@ export type PaymentRow = {
   country?: string | null;
   couponCode?: string | null;
   followUp: PlainFollowUp;
+  /** The receipt an admin uploaded for this payment, if any. */
+  receiptFile?: ReceiptFileInfo | null;
 };
 
 const title = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
@@ -102,6 +106,10 @@ export function PaymentsTable({
   const [editing, setEditing] = useState<PaymentRow | null>(null);
   /** Whose receipt is open on screen. One at a time. */
   const [viewing, setViewing] = useState<PaymentRow | null>(null);
+  /** Whose uploaded receipt is open. Held as an id, so the dialog reads the
+   *  row afresh after an upload instead of showing what it was opened with. */
+  const [ownReceiptId, setOwnReceiptId] = useState<string | null>(null);
+  const ownReceiptRow = ownReceiptId ? rows.find((row) => row.id === ownReceiptId) ?? null : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /* Which payment's buyer is being deleted. The dialog is handed the email
@@ -131,6 +139,21 @@ export function PaymentsTable({
               className="rounded-full border border-neutral-90/15 px-3 py-1 font-noi-grotesk text-[13px] text-neutral-70 transition-colors duration-150 hover:border-neutral-90/40 hover:text-neutral-90"
             >
               Receipt
+            </button>
+            {/* The admin's own file for this payment — a bank slip, a cash
+                receipt. Filled in once one is uploaded, so a glance down the
+                column shows which payments still have nothing behind them. */}
+            <button
+              id={`own-receipt-${row.id}`}
+              type="button"
+              onClick={() => setOwnReceiptId(row.id)}
+              className={`rounded-full border px-3 py-1 font-noi-grotesk text-[13px] transition-colors duration-150 ${
+                row.receiptFile
+                  ? "border-neutral-90 bg-neutral-90 text-white hover:opacity-85"
+                  : "border-neutral-90/15 text-neutral-70 hover:border-neutral-90/40 hover:text-neutral-90"
+              }`}
+            >
+              {row.receiptFile ? "Uploaded receipt" : "Upload receipt"}
             </button>
             <button
               id={`edit-${row.id}`}
@@ -268,7 +291,7 @@ export function PaymentsTable({
         facets={facets}
         filterPlaceholder="Search name, email, coupon…"
         empty={archived ? "Nothing archived." : "No enrolments yet."}
-        minWidth={1180}
+        minWidth={1320}
         rowKey={(row) => row.id}
         selection={{ selected, onChange: setSelected }}
       />
@@ -282,6 +305,16 @@ export function PaymentsTable({
             setDeleted(email);
             router.refresh();
           }}
+        />
+      )}
+
+      {ownReceiptRow && (
+        <OwnReceiptDialog
+          enrollmentId={ownReceiptRow.id}
+          who={ownReceiptRow.name || ownReceiptRow.email}
+          file={ownReceiptRow.receiptFile ?? null}
+          onClose={() => setOwnReceiptId(null)}
+          onChanged={() => router.refresh()}
         />
       )}
 

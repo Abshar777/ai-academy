@@ -94,7 +94,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { created } = await recordEnrollment({
+  const { created, id } = await recordEnrollment({
     name,
     email,
     ...(phone ? { phone } : {}),
@@ -122,5 +122,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, recorded: created, emailSent });
+  return NextResponse.json({ ok: true, recorded: created, emailSent, id: id ?? null });
 }

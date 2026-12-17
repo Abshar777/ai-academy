@@ -40,6 +40,14 @@ export default async function AdminPaymentsPage({
     source: e.source,
     couponCode: e.couponCode ?? null,
     followUp: plainFollowUp(e.followUp),
+    receiptFile: e.receiptFile
+      ? {
+          name: e.receiptFile.name,
+          contentType: e.receiptFile.contentType,
+          size: e.receiptFile.size,
+          uploadedAt: new Date(e.receiptFile.uploadedAt).toISOString(),
+        }
+      : null,
   }));
 
   const tabClass = (on: boolean) =>

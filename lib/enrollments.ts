@@ -45,6 +45,9 @@ export type Enrollment = {
   /** How a "manual" enrolment was paid — cash, bank transfer — as the admin
    *  who added it described it. Absent on everything a gateway recorded. */
   manualMethod?: string;
+  /** A receipt the admin uploaded for this payment — its description only;
+   *  the bytes are in lib/receipt-files.ts. Absent until one is uploaded. */
+  receiptFile?: { name: string; contentType: string; size: number; uploadedAt: Date } | null;
   createdAt: Date;
   /** Whether anyone has called this lead, and what they wrote down. Absent
    *  until an admin touches it — which reads as "not called", the default. */
@@ -111,7 +114,7 @@ async function collection(): Promise<Collection<Enrollment> | null> {
  */
 export async function recordEnrollment(
   data: Omit<Enrollment, "createdAt">,
-): Promise<{ created: boolean }> {
+): Promise<{ created: boolean; id?: string }> {
   try {
     const coll = await collection();
     if (!coll) {
@@ -132,8 +135,9 @@ export async function recordEnrollment(
         : null;
 
     if (!dedupe) {
-      await coll.insertOne(row);
-      return { created: true };
+      const inserted = await coll.insertOne(row);
+      // The new row's id, for a caller with something to attach to it.
+      return { created: true, id: inserted.insertedId.toHexString() };
     }
 
     // $setOnInsert so a second arrival is a no-op rather than an overwrite.
